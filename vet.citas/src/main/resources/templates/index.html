@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Vet Citas | Inicio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-light bg-light">
+    <div class="container">
+        <a class="navbar-brand fw-semibold">Vet Citas</a>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" th:href="@{/auth/login}">Iniciar sesión</a>
+            <a class="btn btn-primary" th:href="@{/auth/register}">Registrarse</a>
+        </div>
+    </div>
+</nav>
+
+<section class="container py-5 text-center">
+    <h1 class="mb-3">Bienvenido/a</h1>
+    <p class="text-muted mb-4">
+        Agenda y gestiona las <strong>citas</strong> de tus mascotas con tu veterinaria de confianza.
+        Para continuar, por favor <strong>inicia sesión</strong> o <strong>crea tu cuenta</strong>.
+    </p>
+    <div class="d-flex justify-content-center gap-3">
+        <a class="btn btn-lg btn-primary" th:href="@{/auth/login}">Iniciar sesión</a>
+        <a class="btn btn-lg btn-outline-primary" th:href="@{/auth/register}">Registrarse</a>
+    </div>
+</section>
+</body>
+</html>

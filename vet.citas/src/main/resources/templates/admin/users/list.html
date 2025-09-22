@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Usuarios | Admin')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 m-0">Usuarios</h1>
+        <a class="btn btn-primary" th:href="@{/auth/register}">Crear usuario</a>
+    </div>
+
+    <div class="table-responsive" th:if="${users} and !${#lists.isEmpty(users)}">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr><th>Usuario</th><th>Email</th><th>Roles</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.username}">user</td>
+                <td th:text="${u.email}">mail@dominio</td>
+                <td>
+          <span th:each="r, it : ${u.roles}">
+            <span class="badge text-bg-secondary" th:text="${r.name}">ROLE</span>
+          </span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-center text-muted py-5" th:if="${users == null or #lists.isEmpty(users)}">
+        No hay usuarios todavía.
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

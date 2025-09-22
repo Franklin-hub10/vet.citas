@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Formulario Cita | Vet Citas')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container my-4" style="max-width: 900px;">
+    <div class="card card-soft">
+        <div class="card-title-bar">
+            <h5 class="m-0" th:text="${cita.id} != null ? 'Editar cita' : 'Nueva cita'">Nueva cita</h5>
+            <a th:href="@{/citas}" class="btn btn-ghost btn-sm">Volver</a>
+        </div>
+
+        <div class="card-body">
+            <form th:action="${cita.id} != null ? @{|/citas/${cita.id}|} : @{/citas}"
+                  th:object="${cita}" method="post" class="row g-3">
+                <input type="hidden" th:field="*{id}"/>
+
+                <!-- Dueño (ADMIN/VET) -->
+                <div class="col-md-6" th:if="${!isClient}">
+                    <label class="form-label">Dueño</label>
+                    <select id="ownerSelect" class="form-select" required>
+                        <option value="">— Selecciona un dueño —</option>
+                        <option th:each="o : ${owners}" th:value="${o.id}"
+                                th:text="${o.username + ' (' + o.email + ')'}"></option>
+                    </select>
+                    <div class="form-text">Primero elige el dueño para habilitar las mascotas.</div>
+                </div>
+
+                <!-- Dueño (solo lectura) para CLIENT -->
+                <div class="col-md-6" th:if="${isClient}">
+                    <label class="form-label">Dueño</label>
+                    <input class="form-control" th:value="${#authentication.name}" disabled>
+                </div>
+
+                <!-- Mascota -->
+                <div class="col-md-6">
+                    <label class="form-label">Mascota</label>
+                    <select id="petSelect" class="form-select" th:field="*{pet.id}" required>
+                        <option value="">— Selecciona una mascota —</option>
+                        <option th:each="p : ${pets}" th:value="${p.id}" th:text="${p.name}"
+                                th:attr="data-owner=${p.owner != null ? p.owner.id : 0}"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Categoría</label>
+                    <select class="form-select" th:field="*{category.id}" required>
+                        <option value="">— Selecciona una categoría —</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Fecha y hora</label>
+                    <input type="datetime-local" class="form-control" th:field="*{dateTime}" required>
+                    <div class="form-text">Debe ser una fecha futura.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Estado</label>
+                    <!-- Clientes: solo PENDING y bloqueado -->
+                    <select class="form-select" th:field="*{status}"
+                            th:disabled="${#authorization.expression('hasRole(''CLIENT'')')}">
+                        <option th:each="s : ${statuses}" th:value="${s}"
+                                th:text="${s}"
+                                th:attr="data-only='PENDING'"></option>
+                    </select>
+                    <small class="text-muted" th:if="${#authorization.expression('hasRole(''CLIENT'')')}">
+                        Solo puedes crear citas en estado <strong>PENDING</strong>.
+                    </small>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Motivo</label>
+                    <input class="form-control" th:field="*{reason}" placeholder="Motivo de la cita">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Veterinario (opcional)</label>
+                    <select class="form-select" th:field="*{vet.id}">
+                        <option value="">— Sin asignar —</option>
+                        <option th:each="u : ${vets}" th:value="${u.id}" th:text="${u.username}"></option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/citas}" class="btn btn-ghost">Cancelar</a>
+                    <button class="btn btn-brand">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+
+<script th:inline="javascript">
+    (function() {
+      const ownerSel = document.getElementById('ownerSelect');
+      const petSel   = document.getElementById('petSelect');
+      if (ownerSel && petSel) {
+        function filterPets() {
+          const ownerId = ownerSel.value;
+          const opts = Array.from(petSel.options);
+          opts.forEach((opt, idx) => {
+            if (idx === 0) { opt.hidden = false; return; }
+            const optOwner = opt.getAttribute('data-owner');
+            opt.hidden = ownerId && optOwner !== ownerId;
+            if (opt.hidden && opt.selected) petSel.selectedIndex = 0;
+          });
+          petSel.disabled = !ownerId;
+        }
+        petSel.disabled = !ownerSel.value;
+        ownerSel.addEventListener('change', filterPets);
+        filterPets();
+      }
+
+      // Si es cliente, fuerza visualmente PENDING
+      /*<![CDATA[*/
+      const isClient = /*[[${#authorization.expression('hasRole(''CLIENT'')')}]]*/ false;
+      if (isClient) {
+        const statusSel = document.querySelector('[name="status"]');
+        if (statusSel) {
+          Array.from(statusSel.options).forEach(opt => {
+            opt.hidden = opt.value !== 'PENDING';
+            if (opt.value === 'PENDING') opt.selected = true;
+          });
+        }
+      }
+      /*]]>*/
+    })();
+</script>
+</body>
+</html>

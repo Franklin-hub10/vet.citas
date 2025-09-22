@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mascotas | Vet Citas')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container my-4">
+    <div class="card card-soft">
+        <div class="card-title-bar">
+            <h5 class="m-0"><i class='bx bx-dog me-1'></i> Mascotas</h5>
+            <a th:href="@{/pets/new}" class="btn btn-brand btn-sm"><i class='bx bx-plus me-1'></i> Nueva mascota</a>
+        </div>
+
+        <div class="table-responsive" th:if="${pets != null and !#lists.isEmpty(pets)}">
+            <table class="table table-hover align-middle m-0">
+                <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Especie</th>
+                    <th>Raza</th>
+                    <th>Dueño</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${pets}">
+                    <td th:text="${p.name}">Bobby</td>
+                    <td th:text="${p.species}">Canino</td>
+                    <td th:text="${p.breed}">Labrador</td>
+                    <td th:text="${p.owner != null ? p.owner.username : '—'}">owner</td>
+                    <td class="text-end">
+                        <a th:href="@{|/pets/${p.id}/edit|}" class="btn btn-sm btn-ghost me-1">Editar</a>
+                        <button class="btn btn-sm btn-outline-danger"
+                                th:onclick="|askDelete('/pets/${p.id}/delete','¿Eliminar esta mascota?')|">Eliminar</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center text-muted py-5" th:if="${pets == null or #lists.isEmpty(pets)}">
+            No hay mascotas registradas todavía.
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

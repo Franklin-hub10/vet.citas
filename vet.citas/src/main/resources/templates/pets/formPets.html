@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Formulario Mascota | Vet Citas')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container my-4" style="max-width: 780px;">
+    <div class="card card-soft">
+        <div class="card-title-bar">
+            <h5 class="m-0" th:text="${pet.id} != null ? 'Editar mascota' : 'Nueva mascota'">Nueva mascota</h5>
+            <a th:href="@{/pets}" class="btn btn-ghost btn-sm">Volver</a>
+        </div>
+
+        <div class="card-body">
+            <form th:action="${pet.id} != null ? @{|/pets/${pet.id}|} : @{/pets}"
+                  th:object="${pet}" method="post" class="row g-3">
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="col-md-6">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control" th:field="*{name}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Especie</label>
+                    <input class="form-control" th:field="*{species}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Raza</label>
+                    <input class="form-control" th:field="*{breed}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Fecha nacimiento</label>
+                    <input type="date" class="form-control" th:field="*{birthdate}">
+                </div>
+
+                <!-- Selector de dueño SOLO para ADMIN -->
+                <div class="col-12" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                    <label class="form-label">Dueño</label>
+                    <select class="form-select" name="ownerId" required>
+                        <option th:if="${pet.owner == null}" value="" selected>— Selecciona un dueño —</option>
+                        <option th:each="u : ${candidateOwners}" th:value="${u.id}"
+                                th:selected="${pet.owner != null and u.id == pet.owner.id}"
+                                th:text="${u.username + ' (' + u.email + ')'}"></option>
+                    </select>
+                </div>
+
+                <!-- Dueño en solo lectura para otros roles -->
+                <div class="col-12" th:if="${!#authorization.expression('hasRole(''ADMIN'')')}">
+                    <label class="form-label">Dueño</label>
+                    <input class="form-control" th:value="${pet.owner != null ? pet.owner.username : #authentication.name}" readonly>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Observaciones</label>
+                    <textarea class="form-control" th:field="*{notes}" rows="3"></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/pets}" class="btn btn-ghost">Cancelar</a>
+                    <button class="btn btn-brand">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>
